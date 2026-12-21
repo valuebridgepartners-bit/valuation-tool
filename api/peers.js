@@ -44,6 +44,9 @@ export default async function handler(req, res) {
     .split(',')
     .map(t => t.trim())
     .filter(Boolean)
+    // Real tickers only (e.g. NESN:SIX, BRK.B, 7203.T): keeps junk strings out of the
+    // in-memory cache and stops callers spending the API quota on garbage.
+    .filter(t => /^[A-Za-z0-9.:\-^]{1,20}$/.test(t))
     .slice(0, 10); // hard cap so a malicious caller can't drain the quota
 
   if (!tickers.length) {
